@@ -8,6 +8,8 @@
 - [Understanding Results](Understanding-Results)
 - [Status Values and Flags](Status-Values-and-Flags)
 - [Deep Dive Investigation](Deep-Dive-Investigation)
+- [Workflow Security](Workflow-Security)
+- [Common Problems](Common-Problems)
 
 **How it works**
 - [Architecture](Architecture)
