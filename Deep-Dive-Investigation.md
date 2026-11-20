@@ -21,7 +21,7 @@ Run the normal scan first; the deep dive builds on it. It reads GitHub only; not
 
 | File | For | Contents |
 |---|---|---|
-| `deep-dive/<repo>.md` | Anyone who needs to know whether the repository is OK and what to do | One screen: the verdict, eight areas each marked Fix, Review or OK, what to do, what was checked and found clean, and what the check cannot see |
+| `deep-dive/<repo>.html` (the same as text: `<repo>.md`) | Anyone who needs to know whether the repository is OK and what to do | Opens in a browser; `report.html` links to it. The verdict line, then the findings as a numbered list (Fix ones open, each with where it is, who can use it, what it means, what to do and the GitHub page to fix it), the eight areas marked Fix, Review or OK, and what was checked and what the check cannot see |
 | `deep-dive/<repo>-evidence.md` | Whoever needs to verify a claim | Everything the deep dive looked at: commits (as links to GitHub), runs, every zizmor finding, branch copies. The report links to its sections |
 
 The console prints the verdict and the table too:

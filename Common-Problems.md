@@ -25,6 +25,8 @@
 | `Organisation audit log: unavailable` | Normal outside GitHub Enterprise; nothing to do |
 | Secret results marked "(unverified)" | The token cannot read secret names: add read-only **Secrets** and **Environments** permissions ([GitHub API Calls](GitHub-API-Calls#token-permissions)) |
 | Package and image columns empty, "package listing error" in `summary.md` | GitHub only lets classic tokens with `read:packages` list packages; fine-grained tokens cannot |
+| `zizmor skipped ... (zizmor could not process it)`, or `failed to locate subfeature` | A zizmor bug on one file (often a `run:` command written as a quoted string). Every other file was audited; look at that file by hand. Older copies of Repo Status lost the whole step instead, so get the latest version |
+| `invalid peer certificate: UnknownIssuer` on the first run (Windows, work networks) | Your network inspects HTTPS with the company's own certificate, which uv's built-in list does not know. `scan.cmd` already tells uv to use the Windows certificate store (`UV_NATIVE_TLS=1`); if you still see this, you have an older copy, or you set `UV_NATIVE_TLS=0` yourself. On macOS or Linux, run `export UV_NATIVE_TLS=1` first. If it still fails, ask IT for the certificate file and `set SSL_CERT_FILE=C:\path\to\company-ca.pem` |
 | `pull_request_target ... (the token cannot read policies ...)` | Reading Actions policies needs Administration write, which Repo Status does not ask for. Check the policies on GitHub yourself |
 
 ## Reading the results

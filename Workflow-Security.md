@@ -16,6 +16,10 @@ zizmor's online audits send GitHub's API only the name and version of each actio
 
 Repo Status does not repeat zizmor's checks. It combines them with what it knows: a zizmor finding only puts a repository on the deep-investigation list when the rule is serious **and** the workflow still runs or holds secrets (`ZIZMOR_HIGH_IN_LIVE_WORKFLOW`). Common findings such as unpinned actions are counted in the summary but do not. zizmor is pinned to one version (1.32.0) and installed by `scan.sh` / `scan.cmd`.
 
+An action pinned to a commit is checked against published vulnerabilities as the version it stands for: the version comment after the commit (`uses: owner/action@<commit> # v4.2.0`), or else the entry for that commit in `actions.lock`. Only when neither exists does the report say the commit cannot be matched to a version.
+
+If zizmor fails on one file (zizmor 1.32.0 can stop with `failed to locate subfeature` on some `run:` commands written as a quoted string), Repo Status audits the repository's other files one by one, so only that file goes unaudited. The file is named in the console, under collection errors, in `summary.md` (for the online audits) and in the deep dive; check it by hand.
+
 ## Workflows on other branches
 
 Which copy of a workflow runs depends on the trigger:

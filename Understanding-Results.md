@@ -5,12 +5,13 @@ Everything is saved in the `out` folder, one subfolder per organisation or accou
 ```
 out/
   git-org/
-    summary.md             read this first: overview and anything that needs attention
+    report.html            open this first, in a browser: overview, every repository, findings by area
+    summary.md             the same results as text
     repo-status.csv        one row per repository; open in Excel or Numbers
     actions-inventory.csv  every action used across the organisation, and where
     branch-workflows.csv   every workflow copy on a non-default branch: group, last run, what it can read, link
     runs-worth-a-look.csv  workflow runs with something unusual about them, with the reasons and a link
-    deep-dive/             <repo>.md: the one-screen report; <repo>-evidence.md: everything behind it
+    deep-dive/             <repo>.html (and <repo>.md): the one-screen report; <repo>-evidence.md: everything behind it
     uses/                  results of `uses` lookups (Workflow Security page)
     facts.json             everything collected, used to rebuild the report
     raw/                   GitHub's original answers, kept as evidence
@@ -25,54 +26,25 @@ Every report starts with **Data collected YYYY-MM-DD HH:MM UTC**. If it is rebui
 
 `summary.md` can be opened in any text editor, or in VS Code or GitHub, which display it as formatted tables.
 
-## summary.md
+## report.html
 
-An example for an organisation called `git-org`, shortened:
+The same results as `summary.md` and the CSVs, as one web page for everyone who receives them: double-click it (macOS, Linux or Windows) to open it in a browser. It works offline and loads nothing from the internet, so it can be sent as a single file. It holds the same private data as the rest of `out/`: share it inside your organisation only.
 
-```
-# Repository status: git-org
+| Tab | For | What it shows |
+|---|---|---|
+| Summary | Leaders | A short page whose length does not depend on the size of the organisation: how many repositories need a deep investigation, findings to fix and to review, activity, attack indicators; why repositories need a deep investigation; findings by area; the 10 repositories to act on first; the most common findings. Every name opens the matching filtered list |
+| Findings | Security teams | Every finding, grouped by finding type ("Actions not pinned to a commit: 58 repositories, 412 findings"), Fix groups first. An open group starts with what the finding means and what to do (for zizmor findings, a link to zizmor's documentation of the rule), then its findings, 10 at a time. Each finding's **Where** is a link: the file (and lines) on the branch it is on, or the settings page that controls it. Commits named in a finding link to GitHub, marked `FINDING: CODE`. "Group by: Repository" shows one row per repository instead |
+| Repositories | Developers | Every repository, Fix first, then Review, then OK, with its most serious finding, team and last push. "Areas" shows its eight areas; the name opens its deep dive, if there is one |
+| Actions | Security teams | Third-party actions with a problem ([Workflow Security](Workflow-Security#action-health)), each with every place it is used: repository, workflow or action file, version, whether it is pinned to a commit or recorded in `actions.lock` (also when only another action uses it), and when that workflow last ran. Fix items are open. The Summary says how many there are |
+| Settings | Everyone | Settings worth changing, how many repositories have each, and where to change it |
 
-| Status   | Repos | Rule                                   |
-|----------|-------|----------------------------------------|
-| active   | 3     | human push in last 90 days             |
-| dormant  | 2     | last human push 90 to 365 days ago     |
-| dead     | 2     | no human push for over 365 days        |
+**Filters.** Findings and Repositories have filters on the left (verdict, area, repository status, visibility, team from CODEOWNERS), each with a count that follows the other filters, and a search box. Lists show 25, 50 or 100 rows per page, so a large organisation makes more pages, not a longer page.
 
-## Deep investigation needed: 1 of 7 repositories
-| Reason                       | Source               | Severity | Repos | What it means | How to check |
-| ZIZMOR_HIGH_IN_LIVE_WORKFLOW | zizmor + repo-status | high     | 1     | ...           | ...          |
+**Sharing a view.** The tab and filters are kept in the page's address (`report.html#tab=findings&area=Secrets&verdict=Fix`). "Copy link to this view" copies it, for example to send a team its own Fix items. The person needs the same `report.html`; the link only selects what it shows.
 
-| Repo     | Status | Priority | Reasons                      | Deep dive                            |
-| web-api  | active | high     | ZIZMOR_HIGH_IN_LIVE_WORKFLOW | `./scan.sh git-org deep web-api`     |
+**Export CSV** saves the rows that match the current filters. Values that a spreadsheet could run as a formula are written as text.
 
-## Dormant, dead and archived repos (4)
-| Repo           | Status  | Last human push | Workflows enabled / ran in 90 days | Packages                            | Force-push blocked | CODEOWNERS         |
-| test-sandbox   | dead    | 2025-06-09      | 0 / 0                              | -                                   | no                 | none               |
-| web-portal     | dormant | 2026-06-21      | 2 / 2                              | container:web-portal (3 versions)    | yes                | .github/CODEOWNERS |
-
-## Hygiene (all repos)
-| Finding                                | Repos |
-| force-push allowed on default branch   | 5     |
-| no PR required on default branch       | 5     |
-| no CODEOWNERS                          | 5     |
-| last pusher has no access now          | 3     |
-```
-
-Sections, in order:
-
-| Section | Contents |
-|---|---|
-| Status table | How many repositories are active, dormant, dead, archived or empty |
-| Deep investigation needed: N of M | How many repositories need a closer look; a table of reasons (source, severity, how many repositories, what it means, how to check); one line per repository with its priority and, where `deep` can investigate it, the command; then every warning in full. See [Status Values and Flags](Status-Values-and-Flags) |
-| Dormant, dead and archived repos | What is still attached to each: automated jobs, packages, branch rules, code owners |
-| Known attack indicators | Matches against the campaigns in `iocs.yml`, and repositories that used a once-compromised action by tag ([Workflow Security](Workflow-Security#known-attack-indicators)) |
-| Workflow security (zizmor) | Each zizmor rule that fired: findings by severity, number of repositories |
-| Workflows on other branches | One row per repository (flagged, active and stale branches, copies running now, copies that can read secrets); the flagged and active copies with their last run, how they can be started, what they can read and serious zizmor findings; one line per repository for stale copies; runs of workflows not on the default branch; and what this cannot see. See [Workflow Security](Workflow-Security) |
-| Runs worth a look | Workflow runs from the last 100 per repository with something unusual about them, strongest reasons first (see [Workflow Security](Workflow-Security)) |
-| Actions used | How many `uses:` are not pinned to a commit, how many repositories have an `actions.lock`, the action health table (only actions with a problem; see [Workflow Security](Workflow-Security#action-health)), most used actions |
-| Hygiene | Settings worth fixing, with how many repositories have each and where to fix it (the settings page or file) |
-| Informational | Unusual but harmless events, so you know they were checked |
-| Collection errors | Anything GitHub refused to show (usually missing permissions) |
+A repository's verdict here comes from the same checks as its deep dive, using the scan's data. A deep dive adds what only it looks up (force-push comparisons, the full workflow history, zizmor's online audits), so its own report can find more. The report is rebuilt by `report` and after every deep dive.
 
 ## repo-status.csv
 

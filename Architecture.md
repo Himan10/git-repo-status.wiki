@@ -84,8 +84,9 @@ flowchart LR
 | `out/<owner>/zizmor/<repo>.json`, `<repo>.branches.json` | `zizmor_runner.py` | collect | zizmor's raw output |
 | `out/<owner>/repo-status.csv` | `org_summary.py` | report | One row per repository |
 | `out/<owner>/summary.md` | `org_summary.py` | report | Status counts, deep-investigation list with reasons, inactive repos, zizmor findings, workflows on other branches, actions used, hygiene counts, collection errors |
+| `out/<owner>/report.html` | `html_report.py` | report, and after each deep dive | The same results as one offline web page: overview, every repository, findings by area, actions, settings |
 | `out/<owner>/actions-inventory.csv` | `org_summary.py` | report | Every action and version used, where, and its upstream state |
-| `out/<owner>/deep-dive/<repo>.md` | `deep_dive.py` with `deep_dive_verdict.py` | on demand | The one-screen report: verdict, eight areas, what to do, links to GitHub settings |
+| `out/<owner>/deep-dive/<repo>.html` and `<repo>.md` | `deep_dive.py` with `deep_dive_verdict.py` and `html_report.py` | on demand | The one-screen report: verdict, eight areas, what to do, links to GitHub settings |
 | `out/<owner>/deep-dive/<repo>-evidence.md` and `<repo>.json` | `deep_dive.py` | on demand | Force pushes, workflow changes with commit links and runs, branch copies with links, every zizmor finding, moved tags |
 | `out/<owner>/uses/<action>.md` | `scan_org.py` (`uses`) | on demand | Which repositories use an action, and its runs in a time window |
 
